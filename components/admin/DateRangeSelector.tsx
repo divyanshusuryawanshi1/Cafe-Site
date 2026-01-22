@@ -31,12 +31,13 @@ export default function DateRangeSelector({ onRangeChange }: DateRangeSelectorPr
 
     const getDateRange = (type: string): DateRange => {
         const now = new Date();
-        const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        const today = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59, 999);
 
         switch (type) {
             case 'week': {
                 const weekAgo = new Date(today);
                 weekAgo.setDate(today.getDate() - 7);
+                weekAgo.setHours(0, 0, 0, 0);
                 return { start: weekAgo, end: today, label: 'Last week' };
             }
             case 'month': {

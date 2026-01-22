@@ -7,11 +7,8 @@ import AdminSidebar from '@/components/admin/AdminSidebar';
 import AdminHeader from '@/components/admin/AdminHeader';
 import styles from './page.module.css';
 
-type OrderStatus = 'pending' | 'preparing' | 'completed' | 'cancelled';
-
 export default function AdminOrdersPage() {
     const [orders, setOrders] = useState<any[]>([]);
-    const [filter, setFilter] = useState<OrderStatus | 'all'>('all');
     const [searchTerm, setSearchTerm] = useState('');
     const [loading, setLoading] = useState(true);
 
@@ -40,26 +37,48 @@ export default function AdminOrdersPage() {
         setLoading(false);
     }
 
-    const updateOrderStatus = async (orderId: string, newStatus: OrderStatus) => {
-        try {
-            const { error } = await supabase
-                .from('orders')
-                .update({ status: newStatus })
-                .eq('id', orderId);
+    const exportCustomersToCSV = () => {
+        // Get unique customers by phone number
+        const uniqueCustomers = new Map();
+        orders.forEach(order => {
+            if (!uniqueCustomers.has(order.phone_number)) {
+                uniqueCustomers.set(order.phone_number, {
+                    name: order.customer_name,
+                    phone: order.phone_number,
+                    email: order.email || 'N/A'
+                });
+            }
+        });
 
-            if (error) throw error;
-        } catch (error) {
-            console.error('Error updating order:', error);
-            alert('Failed to update order status');
-        }
+        // Create CSV content
+        const csvHeaders = ['Name', 'Phone Number', 'Email'];
+        const csvRows = Array.from(uniqueCustomers.values()).map(customer =>
+            [customer.name, customer.phone, customer.email]
+        );
+
+        // Combine headers and rows
+        const csvContent = [
+            csvHeaders.join(','),
+            ...csvRows.map(row => row.map(cell => `"${cell}"`).join(','))
+        ].join('\n');
+
+        // Create and download file
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const link = document.createElement('a');
+        const url = URL.createObjectURL(blob);
+        link.setAttribute('href', url);
+        link.setAttribute('download', `customers_${new Date().toISOString().split('T')[0]}.csv`);
+        link.style.visibility = 'hidden';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
     };
 
     const filteredOrders = orders.filter(order => {
-        const matchesFilter = filter === 'all' || order.status === filter;
         const matchesSearch = order.customer_name.toLowerCase().includes(searchTerm.toLowerCase()) ||
             order.phone_number.includes(searchTerm) ||
             order.id.toLowerCase().includes(searchTerm.toLowerCase());
-        return matchesFilter && matchesSearch;
+        return matchesSearch;
     });
 
     if (loading) {
@@ -84,35 +103,8 @@ export default function AdminOrdersPage() {
                         <div className={styles.container}>
                             <h1 className={styles.title}>Orders Management</h1>
 
-                            {/* Filter & Search */}
+                            {/* Search */}
                             <div className={styles.controls}>
-                                <div className={styles.filters}>
-                                    <button
-                                        className={filter === 'all' ? styles.active : ''}
-                                        onClick={() => setFilter('all')}
-                                    >
-                                        All ({orders.length})
-                                    </button>
-                                    <button
-                                        className={filter === 'pending' ? styles.active : ''}
-                                        onClick={() => setFilter('pending')}
-                                    >
-                                        Pending ({orders.filter(o => o.status === 'pending').length})
-                                    </button>
-                                    <button
-                                        className={filter === 'preparing' ? styles.active : ''}
-                                        onClick={() => setFilter('preparing')}
-                                    >
-                                        Preparing ({orders.filter(o => o.status === 'preparing').length})
-                                    </button>
-                                    <button
-                                        className={filter === 'completed' ? styles.active : ''}
-                                        onClick={() => setFilter('completed')}
-                                    >
-                                        Completed ({orders.filter(o => o.status === 'completed').length})
-                                    </button>
-                                </div>
-
                                 <input
                                     type="text"
                                     placeholder="Search by customer, phone, or order ID..."
@@ -121,6 +113,13 @@ export default function AdminOrdersPage() {
                                     onChange={(e) => setSearchTerm(e.target.value)}
                                     style={{ maxWidth: '400px' }}
                                 />
+                                <button
+                                    onClick={exportCustomersToCSV}
+                                    className="btn btn-primary"
+                                    style={{ marginLeft: '12px' }}
+                                >
+                                    📥 Export Customers
+                                </button>
                             </div>
 
                             {/* Orders Grid */}
@@ -129,7 +128,6 @@ export default function AdminOrdersPage() {
                                     <div key={order.id} className={styles.orderCard}>
                                         <div className={styles.orderHeader}>
                                             <span className={styles.orderId}>#{order.id.substring(0, 8)}</span>
-                                            <span className={`badge badge-${order.status}`}>{order.status}</span>
                                         </div>
 
                                         <div className={styles.orderInfo}>
@@ -152,17 +150,6 @@ export default function AdminOrdersPage() {
 
                                         <div className={styles.orderFooter}>
                                             <span className={styles.total}>Total: ₹{order.total_amount}</span>
-
-                                            <select
-                                                value={order.status}
-                                                onChange={(e) => updateOrderStatus(order.id, e.target.value as OrderStatus)}
-                                                className={styles.statusSelect}
-                                            >
-                                                <option value="pending">Pending</option>
-                                                <option value="preparing">Preparing</option>
-                                                <option value="completed">Completed</option>
-                                                <option value="cancelled">Cancelled</option>
-                                            </select>
                                         </div>
 
                                         {order.notes && (

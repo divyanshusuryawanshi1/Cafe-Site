@@ -10,7 +10,6 @@ interface AdminHeaderProps {
 }
 
 export default function AdminHeader({ title, onDateRangeChange }: AdminHeaderProps) {
-    const [searchTerm, setSearchTerm] = useState('');
 
     const getGreeting = () => {
         const hour = new Date().getHours();
@@ -38,17 +37,6 @@ export default function AdminHeader({ title, onDateRangeChange }: AdminHeaderPro
             </div>
 
             <div className={styles.right}>
-                <div className={styles.search}>
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
-                        <path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-                    </svg>
-                    <input
-                        type="text"
-                        placeholder="Search..."
-                        value={searchTerm}
-                        onChange={(e) => setSearchTerm(e.target.value)}
-                    />
-                </div>
 
                 {onDateRangeChange && (
                     <DateRangeSelector onRangeChange={onDateRangeChange} />

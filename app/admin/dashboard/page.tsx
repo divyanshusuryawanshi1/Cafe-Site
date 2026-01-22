@@ -7,7 +7,7 @@ import AdminSidebar from '@/components/admin/AdminSidebar';
 import AdminHeader from '@/components/admin/AdminHeader';
 import MetricCard from '@/components/admin/MetricCard';
 import RevenueChart from '@/components/admin/RevenueChart';
-import CategorySalesChart from '@/components/admin/CategorySalesChart';
+import OrdersLineChart from '@/components/admin/OrdersLineChart';
 import styles from './page.module.css';
 
 export default function AdminDashboard() {
@@ -16,7 +16,7 @@ export default function AdminDashboard() {
     const [loading, setLoading] = useState(true);
     const [dateRange, setDateRange] = useState<{ start: Date | null; end: Date | null; label: string }>({
         start: new Date(new Date().getFullYear(), new Date().getMonth(), 1),
-        end: new Date(),
+        end: new Date(new Date().getFullYear(), new Date().getMonth(), new Date().getDate(), 23, 59, 59, 999),
         label: 'This month'
     });
 
@@ -126,8 +126,8 @@ export default function AdminDashboard() {
                                 </div>
 
                                 <div className={styles.chartCard}>
-                                    <h3>Sales by Category</h3>
-                                    <CategorySalesChart orders={filteredOrders} />
+                                    <h3>Orders Trend</h3>
+                                    <OrdersLineChart orders={filteredOrders} />
                                 </div>
                             </div>
 
@@ -141,7 +141,6 @@ export default function AdminDashboard() {
                                             <th>Customer</th>
                                             <th>Table</th>
                                             <th>Amount</th>
-                                            <th>Status</th>
                                             <th>Date</th>
                                         </tr>
                                     </thead>
@@ -152,11 +151,6 @@ export default function AdminDashboard() {
                                                 <td>{order.customer_name}</td>
                                                 <td>{order.table_number}</td>
                                                 <td>₹{order.total_amount}</td>
-                                                <td>
-                                                    <span className={`badge badge-${order.status}`}>
-                                                        {order.status}
-                                                    </span>
-                                                </td>
                                                 <td>{new Date(order.created_at).toLocaleDateString()}</td>
                                             </tr>
                                         ))}
