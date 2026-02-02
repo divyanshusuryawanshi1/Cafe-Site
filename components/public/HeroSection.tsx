@@ -25,7 +25,7 @@ export default function HeroSection() {
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.8, delay: 0.4 }}
                 >
-                    Experience Gurgaon's finest coffee, fresh breakfast, and artisan snacks
+                    Experience Gurgaon&apos;s finest coffee, fresh breakfast, and artisan snacks
                 </motion.p>
 
                 <motion.div

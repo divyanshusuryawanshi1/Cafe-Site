@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { supabase } from '@/lib/supabase';
+import { supabase, MenuItem } from '@/lib/supabase';
 import Navbar from '@/components/public/Navbar';
 import Link from 'next/link';
 import styles from './page.module.css';
@@ -14,7 +14,7 @@ type CartItem = {
 };
 
 export default function OrderPage() {
-    const [menuItems, setMenuItems] = useState<any[]>([]);
+    const [menuItems, setMenuItems] = useState<MenuItem[]>([]);
     const [cart, setCart] = useState<CartItem[]>([]);
     const [customerName, setCustomerName] = useState('');
     const [phoneNumber, setPhoneNumber] = useState('');
@@ -26,18 +26,17 @@ export default function OrderPage() {
     const [orderId, setOrderId] = useState('');
 
     useEffect(() => {
+        async function fetchMenuItems() {
+            const { data } = await supabase
+                .from('menu_items')
+                .select('*')
+                .eq('available', true);
+            setMenuItems(data || []);
+        }
         fetchMenuItems();
     }, []);
 
-    async function fetchMenuItems() {
-        const { data } = await supabase
-            .from('menu_items')
-            .select('*')
-            .eq('available', true);
-        setMenuItems(data || []);
-    }
-
-    const addToCart = (item: any) => {
+    const addToCart = (item: MenuItem) => {
         const existing = cart.find((i) => i.id === item.id);
         if (existing) {
             setCart(

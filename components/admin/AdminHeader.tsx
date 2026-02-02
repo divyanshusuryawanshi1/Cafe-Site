@@ -1,6 +1,5 @@
 'use client';
 
-import { useState } from 'react';
 import DateRangeSelector from './DateRangeSelector';
 import styles from './AdminHeader.module.css';
 
@@ -9,7 +8,7 @@ interface AdminHeaderProps {
     onDateRangeChange?: (range: { start: Date | null; end: Date | null; label: string }) => void;
 }
 
-export default function AdminHeader({ title, onDateRangeChange }: AdminHeaderProps) {
+export default function AdminHeader({ onDateRangeChange }: AdminHeaderProps) {
 
     const getGreeting = () => {
         const hour = new Date().getHours();

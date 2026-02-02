@@ -1,52 +1,52 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { supabase } from '@/lib/supabase';
+import { supabase, MenuItem } from '@/lib/supabase';
 import Image from 'next/image';
 import { motion } from 'framer-motion';
 import Navbar from '@/components/public/Navbar';
 import styles from './page.module.css';
 
 export default function MenuPage() {
-    const [menuItems, setMenuItems] = useState<any[]>([]);
+    const [menuItems, setMenuItems] = useState<MenuItem[]>([]);
     const [categories, setCategories] = useState<string[]>([]);
     const [selectedCategory, setSelectedCategory] = useState('All');
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
+        async function fetchMenuItems() {
+            const { data, error } = await supabase
+                .from('menu_items')
+                .select('*')
+                .eq('available', true)
+                .order('category')
+                .order('name');
+
+            if (error) {
+                console.error('Error fetching menu items:', error);
+            } else {
+                setMenuItems(data || []);
+            }
+            setLoading(false);
+        }
+
+        async function fetchCategories() {
+            const { data, error } = await supabase
+                .from('categories')
+                .select('name')
+                .order('display_order');
+
+            if (error) {
+                console.error('Error fetching categories:', error);
+            } else {
+                const cats = data?.map((c: any) => c.name) || [];
+                setCategories(['All', ...cats]);
+            }
+        }
+
         fetchMenuItems();
         fetchCategories();
     }, []);
-
-    async function fetchMenuItems() {
-        const { data, error } = await supabase
-            .from('menu_items')
-            .select('*')
-            .eq('available', true)
-            .order('category')
-            .order('name');
-
-        if (error) {
-            console.error('Error fetching menu items:', error);
-        } else {
-            setMenuItems(data || []);
-        }
-        setLoading(false);
-    }
-
-    async function fetchCategories() {
-        const { data, error } = await supabase
-            .from('categories')
-            .select('name')
-            .order('display_order');
-
-        if (error) {
-            console.error('Error fetching categories:', error);
-        } else {
-            const cats = data?.map((c) => c.name) || [];
-            setCategories(['All', ...cats]);
-        }
-    }
 
     const filteredItems =
         selectedCategory === 'All'

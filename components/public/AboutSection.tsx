@@ -50,7 +50,7 @@ export default function AboutSection() {
                             </p>
                             <p>
                                 From our carefully selected beans to our expert baristas, every detail is crafted
-                                with care. We believe that great coffee is more than just a beverage—it's an
+                                with care. We believe that great coffee is more than just a beverage—it&apos;s an
                                 experience that brings people together.
                             </p>
                         </div>

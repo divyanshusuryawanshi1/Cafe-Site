@@ -1,6 +1,5 @@
 // TypeScript type definitions for the café application
 
-import { Timestamp } from 'firebase/firestore';
 
 export interface MenuItem {
     id: string;
@@ -10,8 +9,8 @@ export interface MenuItem {
     imageUrl: string;
     description?: string;
     available: boolean;
-    createdAt: Timestamp;
-    updatedAt: Timestamp;
+    createdAt: string;
+    updatedAt: string;
 }
 
 export interface Category {
@@ -40,14 +39,14 @@ export interface Order {
     totalAmount: number;
     status: OrderStatus;
     paymentMethod?: string;
-    createdAt: Timestamp;
+    createdAt: string;
 }
 
 export interface AdminUser {
     uid: string;
     email: string;
     role: 'admin' | 'staff';
-    createdAt: Timestamp;
+    createdAt: string;
 }
 
 export interface RevenueData {

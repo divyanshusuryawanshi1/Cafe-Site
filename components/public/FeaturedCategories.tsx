@@ -1,23 +1,22 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { supabase } from '@/lib/supabase';
+import { supabase, Category } from '@/lib/supabase';
 
 export default function FeaturedCategories() {
-    const [categories, setCategories] = useState<any[]>([]);
+    const [categories, setCategories] = useState<Category[]>([]);
 
     useEffect(() => {
+        async function fetchCategories() {
+            const { data } = await supabase
+                .from('categories')
+                .select('*')
+                .order('display_order')
+                .limit(4);
+            setCategories(data || []);
+        }
         fetchCategories();
     }, []);
-
-    async function fetchCategories() {
-        const { data } = await supabase
-            .from('categories')
-            .select('*')
-            .order('display_order')
-            .limit(4);
-        setCategories(data || []);
-    }
 
     return (
         <section className="section">
